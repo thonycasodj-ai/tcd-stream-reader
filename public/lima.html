@@ -101,7 +101,7 @@
   <div class="row">
     <button id="start">Avvia Miss Lima</button>
     <button id="micBtn" disabled>Microfono: spento</button>
-    <label><input type="checkbox" id="all" style="min-width:0"> Rispondi a tutti i commenti</label>
+    <label><input type="checkbox" id="all" style="min-width:0" checked> Rispondi a tutti i commenti</label>
   </div>
   <div class="row">
     <input id="txt" placeholder="Prova: scrivi una domanda...">
@@ -201,10 +201,32 @@
   }
 
   // ---------- AI ----------
+  const LIMA_SYS = "Sei Miss Lima, l'assistente AI elegante e simpatica di Thony Caso DJ (TCD), presente nelle sue dirette TikTok. Rispondi a QUALSIASI domanda (storia, scienza, cultura, curiosita, musica) in modo corretto, in massimo 2 frasi brevi, adatte a essere dette a voce. Rispondi sempre nella stessa lingua di chi scrive. Non ripetere ogni volta una presentazione e non usare emoji ne elenchi. Se non sei sicura di un fatto, dillo con onesta.";
+  let limaHist = [];
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function askBrowser(messages) {
+    const c = new AbortController(); const t = setTimeout(() => c.abort(), 15000);
+    try {
+      const r = await fetch('https://text.pollinations.ai/openai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai', messages, max_tokens: 160 }), signal: c.signal });
+      if (!r.ok) return '';
+      const j = await r.json(); return String(j.choices?.[0]?.message?.content || '').trim();
+    } catch (e) { return ''; } finally { clearTimeout(t); }
+  }
   async function ask(q) {
-    const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, sid: SID }) });
-    if (!r.ok) throw new Error('ask ' + r.status);
-    return (await r.json()).answer;
+    const messages = [{ role: 'system', content: LIMA_SYS }, ...limaHist.slice(-6), { role: 'user', content: q }];
+    // 1) direttamente dal browser (con un secondo tentativo dopo 3 secondi)
+    let answer = await askBrowser(messages);
+    if (!answer) { await wait(3000); answer = await askBrowser(messages); }
+    // 2) riserva: tramite il server
+    if (!answer) {
+      try {
+        const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, sid: SID }) });
+        const j = await r.json(); answer = String(j.answer || '').trim();
+      } catch (e) {}
+    }
+    if (!answer) throw new Error('nessuna risposta');
+    limaHist.push({ role: 'user', content: q }, { role: 'assistant', content: answer }); limaHist = limaHist.slice(-8);
+    return answer.slice(0, 500);
   }
 
   // ---------- coda di domande ----------
@@ -222,11 +244,23 @@
       await say(a);
     } catch (e) {
       show('Miss Lima', 'Scusami, non sono riuscita a rispondere. Riprova tra poco.');
-    } finally { micPause(false); busy = false; pump(); }
+    } finally { micPause(false); busy = false; lastActivity = Date.now(); pump(); }
   }
+  const MAX_QUEUE = 3; // quante domande tiene in coda: per rispondere a piu domande si alza questo numero
+  const INTRO = "Ciao a tutti, sono Miss Lima, l'assistente AI di Thony Caso DJ. Scrivetemi una domanda nella chat e vi rispondo. Rispondo a " + MAX_QUEUE + " domande alla volta: se ne scrivete troppe insieme, aspettate un attimo e riprovate.";
+  const REMINDER = "Ricordate: rispondo a " + MAX_QUEUE + " domande alla volta. Scrivete la vostra nella chat!";
+  const SILENCE_MS = 45000; // dopo quanto silenzio ripete il promemoria
+  let lastActivity = Date.now();
+  async function announce(text) {
+    if (busy) return;
+    busy = true; micPause(true);
+    try { show('Miss Lima', text); await say(text); } catch (e) {}
+    micPause(false); busy = false; lastActivity = Date.now(); pump();
+  }
+  setInterval(() => { if (started && !busy && !queue.length && Date.now() - lastActivity > SILENCE_MS) announce(REMINDER); }, 5000);
   function enqueue(who, q) {
     if (!started) return;
-    if (queue.length >= 3) queue.shift(); // in diretta conta il presente
+    if (queue.length >= MAX_QUEUE) queue.shift(); // in diretta conta il presente
     queue.push({ who, q }); pump();
   }
   const looksLikeQuestion = (t) => /\?|\blima\b|^(chi|cosa|come|quando|dove|perch|quanto|quale|who|what|when|where|why|how|que|qu[eé]|c[oó]mo|cu[aá]ndo)\b/i.test(t.trim());
@@ -271,7 +305,7 @@
     started = true; $('start').disabled = true; $('start').textContent = 'Miss Lima è attiva';
     $('micBtn').disabled = !SR;
     try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
-    show('Miss Lima', 'Eccomi! Fatemi pure una domanda.');
+    lastActivity = Date.now(); announce(INTRO);
   };
   const sendTxt = () => { const t = $('txt').value.trim(); if (!t) return; $('txt').value = ''; if (!started) $('start').click(); enqueue('Test', t); };
   $('send').onclick = sendTxt;
