@@ -289,6 +289,43 @@ app.get('/api/tts-status', (req, res) => {
   res.json({ elevenlabs: !!(process.env.ELEVENLABS_API_KEY || '').trim(), model: process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5' });
 });
 
+// ================== MISS LIMA (risposte AI gratuite) ==================
+// Usa un servizio di testo gratuito senza chiave. Risponde a qualsiasi domanda, in breve.
+const LIMA_SYSTEM = 'Sei Miss Lima, l\'assistente AI elegante e simpatica di Thony Caso DJ (TCD), presente nelle sue dirette TikTok. ' +
+  'Rispondi a QUALSIASI domanda (storia, scienza, cultura, curiosita, musica) in modo corretto, in massimo 2 frasi brevi, adatte a essere dette a voce. ' +
+  'Rispondi sempre nella stessa lingua di chi scrive. Non ripetere ogni volta una presentazione e non usare emoji ne elenchi. ' +
+  'Se non sei sicura di un fatto, dillo con onesta.';
+const limaHistory = new Map(); // sid -> ultimi scambi
+
+app.post('/api/ask', async (req, res) => {
+  const question = String(req.body.question || '').trim().slice(0, 400);
+  const sid = String(req.body.sid || 'default');
+  if (!question) return res.status(400).json({ error: 'Domanda mancante' });
+  const hist = limaHistory.get(sid) || [];
+  const messages = [{ role: 'system', content: LIMA_SYSTEM }, ...hist.slice(-4), { role: 'user', content: question }];
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 15000);
+    const r = await fetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'openai', messages, max_tokens: 160 }),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    const answer = String(j.choices?.[0]?.message?.content || '').trim().slice(0, 500);
+    if (!answer) throw new Error('risposta vuota');
+    hist.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+    limaHistory.set(sid, hist.slice(-8));
+    res.json({ answer });
+  } catch (err) {
+    console.error('Errore Miss Lima:', err.message);
+    res.status(502).json({ error: 'AI non raggiungibile' });
+  }
+});
+
 // ================== PIANI ==================
 // Codici Pro e Creator: variabili PRO_CODES e CREATOR_CODES su Bonto (separati da virgola)
 function codeList(name) {
