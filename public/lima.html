@@ -71,12 +71,21 @@
   function loadVoices() { voices = speechSynthesis.getVoices(); }
   if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
   function guessLang(t) {
-    const s = ' ' + t.toLowerCase() + ' ';
-    if (/ (the|and|is|are|was|what|who|when|you) /.test(s)) return 'en-US';
-    if (/ (el|los|las|que|es|una|por|para|cuando) /.test(s)) return 'es-ES';
-    if (/ (le|les|est|une|des|pour|quand|qui) /.test(s)) return 'fr-FR';
-    if (/ (der|die|das|und|ist|nicht|wann) /.test(s)) return 'de-DE';
-    return 'it-IT';
+    const s = ' ' + t.toLowerCase().replace(/[^a-zàèéìòùñáíóúüßçäöœ\s']/g, ' ') + ' ';
+    const W = {
+      'it-IT': 'il lo la le gli di che è un una per con non sono come ma ci vi si mi ti chi cosa quando dove perché perche ciao grazie anche molto più questo questa nel nella del della sei hai ho abbiamo rispondo scrivetemi domanda domande',
+      'en-US': 'the and is are was were what who when where why how you your with this that have has do does can will of to in it for',
+      'es-ES': 'el los las que es una por para cuando donde como cuánto cuanto quién quien porque está esta pero muy también',
+      'fr-FR': 'le les est une des pour quand qui que où comment pourquoi avec dans vous nous je tu il elle',
+      'de-DE': 'der die das und ist nicht wann wer was wie warum ich du sie wir mit für auf'
+    };
+    let best = 'it-IT', bs = 0;
+    for (const L in W) {
+      const set = new Set(W[L].split(' '));
+      let n = 0; for (const w of s.split(/\s+/)) if (w && set.has(w)) n++;
+      if (n > bs + (L === 'it-IT' ? 0 : 0.5) || (L === 'it-IT' && n >= bs && n > 0)) { if (n > bs || L === 'it-IT') { best = L; bs = Math.max(bs, n); } }
+    }
+    return best;
   }
   const MALE = /cosimo|diego|lucas|pablo|david|mark|guy|ryan|conrad|killian|stefan|hemant|claude|male(?!.*female)/i;
   const FEM = /elsa|isabella|alice|federica|paola|zira|helena|sabina|paulina|hortense|julie|katja|hedda|jenny|aria|female|donna|francisca|elvira/i;
@@ -105,14 +114,14 @@
   document.addEventListener('change', (e) => {
     if (e.target && e.target.id === 'voiceSel') {
       try { localStorage.setItem('lima_voice', e.target.value); } catch (er) {}
-      speechSynthesis.cancel(); say('Ciao Thony, questa è la mia nuova voce.');
+      speechSynthesis.cancel(); say('Ciao Thony, questa è la mia nuova voce.', 'it-IT');
     }
   });
-  function say(text) {
+  function say(text, forceLang) {
     return new Promise((resolve) => {
       if (!('speechSynthesis' in window)) { resolve(); return; }
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = guessLang(text); const v = pickVoice(u.lang); if (v) u.voice = v;
+      u.lang = forceLang || guessLang(text); const v = pickVoice(u.lang); if (v) u.voice = v;
       u.pitch = 1.05; u.rate = 1.0;
       u.onstart = () => { S.speaking = true; };
       u.onend = u.onerror = () => { S.speaking = false; resolve(); };
@@ -174,7 +183,7 @@
   async function announce(text) {
     if (busy) return;
     busy = true; micPause(true);
-    try { show('Miss Lima', text); await say(text); } catch (e) {}
+    try { show('Miss Lima', text); await say(text, 'it-IT'); } catch (e) {}
     micPause(false); busy = false; lastActivity = Date.now(); pump();
   }
   setInterval(() => { if (started && !busy && !queue.length && Date.now() - lastActivity > SILENCE_MS) announce(REMINDER); }, 5000);
