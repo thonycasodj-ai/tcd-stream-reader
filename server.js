@@ -300,30 +300,36 @@ const limaHistory = new Map(); // sid -> ultimi scambi
 app.post('/api/ask', async (req, res) => {
   const question = String(req.body.question || '').trim().slice(0, 400);
   const sid = String(req.body.sid || 'default');
-  if (!question) return res.status(400).json({ error: 'Domanda mancante' });
+  if (!question) return res.json({ error: 'Domanda mancante' });
   const hist = limaHistory.get(sid) || [];
   const messages = [{ role: 'system', content: LIMA_SYSTEM }, ...hist.slice(-4), { role: 'user', content: question }];
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 15000);
-    const r = await fetch('https://text.pollinations.ai/openai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'openai', messages, max_tokens: 160 }),
-      signal: ctrl.signal
-    });
-    clearTimeout(t);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
-    const answer = String(j.choices?.[0]?.message?.content || '').trim().slice(0, 500);
-    if (!answer) throw new Error('risposta vuota');
-    hist.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
-    limaHistory.set(sid, hist.slice(-8));
-    res.json({ answer });
-  } catch (err) {
-    console.error('Errore Miss Lima:', err.message);
-    res.status(502).json({ error: 'AI non raggiungibile' });
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let lastErr = 'sconosciuto';
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 20000);
+      const r = await fetch('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai', messages, max_tokens: 160, private: true }),
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      const answer = String(j.choices?.[0]?.message?.content || '').trim().slice(0, 500);
+      if (!answer) throw new Error('risposta vuota');
+      hist.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+      limaHistory.set(sid, hist.slice(-8));
+      return res.json({ answer });
+    } catch (err) {
+      lastErr = err.message;
+      console.error('Errore Miss Lima (tentativo ' + attempt + '):', err.message);
+      await sleep(2500 * attempt);
+    }
   }
+  res.json({ error: 'AI non raggiungibile: ' + lastErr });
 });
 
 // ================== PIANI ==================
