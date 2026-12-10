@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miss Lima - TCD</title>
+<style>
+  :root{ --bg1:#0b1220; --bg2:#14233f; --ice:#8fdcff; --txt:#eaf6ff; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:radial-gradient(circle at 50% 30%, var(--bg2), var(--bg1) 70%); color:var(--txt); font-family:system-ui,Segoe UI,Roboto,sans-serif; }
+  .wrap{ min-height:100%; display:flex; flex-direction:column; align-items:center; padding:12px 16px 56px; gap:10px; }
+  h1{ font-size:18px; margin:4px 0 0; letter-spacing:.12em; text-transform:uppercase; color:var(--ice); }
+  #stage{ width:min(92vw,420px); aspect-ratio:4/5; }
+  svg{ width:100%; height:100%; display:block; }
+  .bubble{ width:min(92vw,520px); min-height:64px; background:rgba(255,255,255,.07); border:1px solid rgba(143,220,255,.25); border-radius:16px; padding:12px 14px; font-size:17px; line-height:1.35; }
+  .bubble small{ display:block; color:var(--ice); opacity:.8; margin-bottom:4px; font-size:13px; }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:min(92vw,520px); }
+  button,input{ font:inherit; border-radius:12px; border:1px solid rgba(143,220,255,.4); background:rgba(143,220,255,.12); color:var(--txt); padding:10px 14px; }
+  button{ cursor:pointer; } button.on{ background:#2fbf71; border-color:#2fbf71; color:#04210f; }
+  input{ flex:1; min-width:160px; }
+  label{ font-size:14px; display:flex; align-items:center; gap:6px; }
+  #status{ font-size:13px; opacity:.8; }
+  footer{ position:fixed; bottom:0; left:0; right:0; text-align:center; padding:10px; font-size:13px; letter-spacing:.1em; opacity:.85; background:linear-gradient(transparent, rgba(0,0,0,.45)); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Miss Lima</h1>
+  <div id="stage">
+<svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg" aria-label="Miss Lima, la lama">
+  <defs>
+    <radialGradient id="wool" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#f6ead3"/><stop offset="1" stop-color="#d9c3a0"/></radialGradient>
+    <radialGradient id="muz" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#fbf1df"/><stop offset="1" stop-color="#e9d6b6"/></radialGradient>
+    <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f6b57"/><stop offset="1" stop-color="#083c33"/></linearGradient>
+  </defs>
+
+  <g id="body">
+    <!-- collo -->
+    <path d="M152 250 Q145 380 120 440 L280 440 Q255 380 248 250 Z" fill="url(#wool)"/>
+    <!-- abito elegante -->
+    <path d="M60 500 Q70 420 135 405 Q200 440 265 405 Q330 420 340 500 Z" fill="url(#dress)"/>
+    <path d="M135 405 Q200 450 265 405 L255 398 Q200 432 145 398 Z" fill="#e8c76a"/>
+    <!-- perle -->
+    <g fill="#fffaf0" stroke="#d9d2c3" stroke-width="1">
+      <circle cx="158" cy="352" r="6"/><circle cx="168" cy="363" r="6"/><circle cx="181" cy="371" r="6"/>
+      <circle cx="196" cy="375" r="7"/><circle cx="211" cy="371" r="6"/><circle cx="224" cy="363" r="6"/><circle cx="234" cy="352" r="6"/>
+    </g>
+  </g>
+
+  <g id="head">
+    <!-- orecchie -->
+    <g id="earL"><path d="M152 125 Q118 50 138 14 Q168 50 176 118 Z" fill="url(#wool)"/><path d="M152 112 Q134 62 140 34 Q160 62 165 108 Z" fill="#f3b9b0"/></g>
+    <g id="earR"><path d="M248 125 Q282 50 262 14 Q232 50 224 118 Z" fill="url(#wool)"/><path d="M248 112 Q266 62 260 34 Q240 62 235 108 Z" fill="#f3b9b0"/></g>
+    <!-- testa -->
+    <ellipse cx="200" cy="185" rx="72" ry="88" fill="url(#wool)"/>
+    <!-- ciuffo -->
+    <g fill="#f6ead3">
+      <circle cx="200" cy="96" r="28"/><circle cx="170" cy="104" r="22"/><circle cx="230" cy="104" r="22"/><circle cx="200" cy="80" r="18"/>
+    </g>
+    <!-- fiocco dorato -->
+    <g><circle cx="238" cy="90" r="9" fill="#e8c76a"/><circle cx="256" cy="86" r="9" fill="#e8c76a"/><circle cx="247" cy="89" r="5" fill="#b8932f"/></g>
+    <!-- muso -->
+    <ellipse cx="200" cy="245" rx="42" ry="46" fill="url(#muz)"/>
+    <!-- guance -->
+    <ellipse cx="150" cy="222" rx="16" ry="10" fill="#f4a7a0" opacity=".45"/>
+    <ellipse cx="250" cy="222" rx="16" ry="10" fill="#f4a7a0" opacity=".45"/>
+
+    <!-- occhi -->
+    <g id="eyeL">
+      <ellipse cx="164" cy="176" rx="20" ry="9" fill="#9a6fd1" opacity=".55"/>
+      <ellipse cx="164" cy="182" rx="14" ry="11" fill="#fff"/>
+      <g id="pupL"><circle cx="164" cy="183" r="8.5" fill="#3a2418"/><circle cx="161" cy="180" r="2.6" fill="#fff"/></g>
+      <ellipse id="lidL" cx="164" cy="182" rx="15" ry="12" fill="#e9d6b6" transform="translate(0,-12)"/>
+      <path d="M150 178 Q164 166 178 178" stroke="#1d1410" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M150 178 l-6 -5 M155 174 l-4 -7 M162 171 l-1 -8 M170 171 l3 -8 M177 175 l6 -6" stroke="#1d1410" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="eyeR">
+      <ellipse cx="236" cy="176" rx="20" ry="9" fill="#9a6fd1" opacity=".55"/>
+      <ellipse cx="236" cy="182" rx="14" ry="11" fill="#fff"/>
+      <g id="pupR"><circle cx="236" cy="183" r="8.5" fill="#3a2418"/><circle cx="233" cy="180" r="2.6" fill="#fff"/></g>
+      <ellipse id="lidR" cx="236" cy="182" rx="15" ry="12" fill="#e9d6b6" transform="translate(0,-12)"/>
+      <path d="M222 178 Q236 166 250 178" stroke="#1d1410" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M250 178 l6 -5 M245 174 l4 -7 M238 171 l1 -8 M230 171 l-3 -8 M223 175 l-6 -6" stroke="#1d1410" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+    <!-- narici -->
+    <ellipse cx="188" cy="232" rx="4" ry="3" fill="#6b4a3a"/><ellipse cx="212" cy="232" rx="4" ry="3" fill="#6b4a3a"/>
+
+    <!-- bocca -->
+    <g id="mouth">
+      <ellipse id="mouthIn" cx="200" cy="268" rx="16" ry="1" fill="#5a1620"/>
+      <path id="lipUp" d="M178 266 Q190 258 200 262 Q210 258 222 266 Q210 268 200 267 Q190 268 178 266 Z" fill="#c8102e"/>
+      <path id="lipLow" d="M180 268 Q200 284 220 268 Q200 274 180 268 Z" fill="#d81b3c"/>
+    </g>
+  </g>
+</svg>
+  </div>
+
+  <div class="bubble" id="bubble"><small id="who">Miss Lima</small><span id="said">Premi "Avvia" per svegliare Miss Lima.</span></div>
+
+  <div class="row">
+    <button id="start">Avvia Miss Lima</button>
+    <button id="micBtn" disabled>Microfono: spento</button>
+    <label><input type="checkbox" id="all" style="min-width:0"> Rispondi a tutti i commenti</label>
+  </div>
+  <div class="row">
+    <input id="txt" placeholder="Prova: scrivi una domanda...">
+    <button id="send">Chiedi</button>
+  </div>
+  <div id="status">In attesa</div>
+</div>
+<footer>Powered by TCD</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const SID = params.get('sid') || (() => { try { return localStorage.getItem('tcd_sid') || 'default'; } catch (e) { return 'default'; } })();
+
+  // ---------- animazione naturale ----------
+  const S = { t: 0, speaking: false, mouth: 0, mouthT: 0, blink: 0, nextBlink: 2, earL: 0, earR: 0, nextEar: 4, gx: 0, gy: 0, nextGaze: 2, tx: 0, ty: 0 };
+  const sm = (a, b, k) => a + (b - a) * k;
+  function noise(t) { return Math.sin(t * 1.3) * 0.5 + Math.sin(t * 2.7 + 1.2) * 0.3 + Math.sin(t * 0.7 + 2) * 0.2; }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; S.t += dt;
+    // respiro e dondolio lenti (niente vibrazioni)
+    const breath = Math.sin(S.t * 1.6) * 2.2;
+    const sway = noise(S.t * 0.35) * 1.8;
+    $('body').setAttribute('transform', `translate(0 ${breath.toFixed(2)})`);
+    $('head').setAttribute('transform', `rotate(${(sway + (S.speaking ? noise(S.t * 1.1) * 1.2 : 0)).toFixed(2)} 200 330) translate(0 ${(breath * 0.6).toFixed(2)})`);
+
+    // battito di ciglia
+    S.nextBlink -= dt;
+    if (S.nextBlink <= 0 && S.blink === 0) { S.blink = 0.0001; S.nextBlink = 2 + Math.random() * 4; }
+    if (S.blink > 0) { S.blink += dt * 9; }
+    if (S.blink >= 2) S.blink = 0;
+    const lid = S.blink > 0 ? (S.blink < 1 ? S.blink : 2 - S.blink) : 0; // 0 aperto, 1 chiuso
+    const ly = -12 + lid * 12;
+    $('lidL').setAttribute('transform', `translate(0 ${ly.toFixed(2)})`);
+    $('lidR').setAttribute('transform', `translate(0 ${ly.toFixed(2)})`);
+
+    // sguardo che si sposta dolcemente
+    S.nextGaze -= dt;
+    if (S.nextGaze <= 0) { S.tx = (Math.random() - 0.5) * 5; S.ty = (Math.random() - 0.5) * 3; S.nextGaze = 1.5 + Math.random() * 3; }
+    S.gx = sm(S.gx, S.tx, 0.06); S.gy = sm(S.gy, S.ty, 0.06);
+    $('pupL').setAttribute('transform', `translate(${S.gx.toFixed(2)} ${S.gy.toFixed(2)})`);
+    $('pupR').setAttribute('transform', `translate(${S.gx.toFixed(2)} ${S.gy.toFixed(2)})`);
+
+    // orecchie che si muovono ogni tanto
+    S.nextEar -= dt;
+    if (S.nextEar <= 0) { if (Math.random() < 0.5) S.earL = 1; else S.earR = 1; S.nextEar = 3 + Math.random() * 6; }
+    S.earL = Math.max(0, S.earL - dt * 1.4); S.earR = Math.max(0, S.earR - dt * 1.4);
+    const eL = Math.sin(S.earL * Math.PI) * -7, eR = Math.sin(S.earR * Math.PI) * 7;
+    $('earL').setAttribute('transform', `rotate(${eL.toFixed(2)} 160 125)`);
+    $('earR').setAttribute('transform', `rotate(${eR.toFixed(2)} 240 125)`);
+
+    // bocca a tempo con la voce
+    if (S.speaking) {
+      const v = Math.abs(Math.sin(S.t * 11)) * 0.6 + Math.abs(noise(S.t * 3)) * 0.5;
+      S.mouthT = Math.min(1, 0.15 + v * 0.8);
+    } else S.mouthT = 0;
+    S.mouth = sm(S.mouth, S.mouthT, 0.28);
+    const o = S.mouth;
+    $('mouthIn').setAttribute('ry', (1 + o * 13).toFixed(2));
+    $('mouthIn').setAttribute('cy', (267 + o * 6).toFixed(2));
+    $('lipUp').setAttribute('transform', `translate(0 ${(-o * 1.5).toFixed(2)})`);
+    $('lipLow').setAttribute('transform', `translate(0 ${(o * 13).toFixed(2)})`);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- voce ----------
+  let voices = [];
+  function loadVoices() { voices = speechSynthesis.getVoices(); }
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function guessLang(t) {
+    const s = ' ' + t.toLowerCase() + ' ';
+    if (/ (the|and|is|are|was|what|who|when|you) /.test(s)) return 'en-US';
+    if (/ (el|los|las|que|es|una|por|para|cuando) /.test(s)) return 'es-ES';
+    if (/ (le|les|est|une|des|pour|quand|qui) /.test(s)) return 'fr-FR';
+    if (/ (der|die|das|und|ist|nicht|wann) /.test(s)) return 'de-DE';
+    return 'it-IT';
+  }
+  function pickVoice(lang) {
+    const base = lang.slice(0, 2);
+    const c = voices.filter(v => v.lang.toLowerCase().startsWith(base));
+    return c.find(v => /female|donna|elsa|alice|google|microsoft/i.test(v.name)) || c[0] || null;
+  }
+  function say(text) {
+    return new Promise((resolve) => {
+      if (!('speechSynthesis' in window)) { resolve(); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = guessLang(text); const v = pickVoice(u.lang); if (v) u.voice = v;
+      u.pitch = 1.15; u.rate = 1.0;
+      u.onstart = () => { S.speaking = true; };
+      u.onend = u.onerror = () => { S.speaking = false; resolve(); };
+      speechSynthesis.speak(u);
+    });
+  }
+
+  // ---------- AI ----------
+  async function ask(q) {
+    const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, sid: SID }) });
+    if (!r.ok) throw new Error('ask ' + r.status);
+    return (await r.json()).answer;
+  }
+
+  // ---------- coda di domande ----------
+  const queue = []; let busy = false; let started = false;
+  function show(who, text) { $('who').textContent = who; $('said').textContent = text; }
+  async function pump() {
+    if (busy || !queue.length) return;
+    busy = true;
+    const item = queue.shift();
+    try {
+      show(item.who, item.q);
+      micPause(true);
+      const a = await ask(item.q);
+      show('Miss Lima', a);
+      await say(a);
+    } catch (e) {
+      show('Miss Lima', 'Scusami, non sono riuscita a rispondere. Riprova tra poco.');
+    } finally { micPause(false); busy = false; pump(); }
+  }
+  function enqueue(who, q) {
+    if (!started) return;
+    if (queue.length >= 3) queue.shift(); // in diretta conta il presente
+    queue.push({ who, q }); pump();
+  }
+  const looksLikeQuestion = (t) => /\?|\blima\b|^(chi|cosa|come|quando|dove|perch|quanto|quale|who|what|when|where|why|how|que|qu[eé]|c[oó]mo|cu[aá]ndo)\b/i.test(t.trim());
+
+  // ---------- chat della live ----------
+  let ws;
+  function connect() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/?sid=${encodeURIComponent(SID)}`);
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'status') $('status').textContent = m.status === 'connected' ? 'Live collegata: @' + (m.username || '') : 'Live non collegata (collegala dallo Stream Reader)';
+      if (m.type === 'chat' && m.text) { if ($('all').checked || looksLikeQuestion(m.text)) enqueue(m.user || 'Spettatore', m.text); }
+    };
+    ws.onclose = () => setTimeout(connect, 3000);
+  }
+  connect();
+
+  // ---------- microfono ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, micOn = false, micPaused = false;
+  function startRec() {
+    if (!SR || !micOn) return;
+    rec = new SR(); rec.lang = 'it-IT'; rec.continuous = true; rec.interimResults = false;
+    rec.onresult = (e) => {
+      const r = e.results[e.results.length - 1];
+      if (r.isFinal && !micPaused) { const t = r[0].transcript.trim(); if (t.length > 3) enqueue('Thony', t); }
+    };
+    rec.onend = () => { if (micOn) setTimeout(startRec, 300); };
+    rec.onerror = () => {};
+    try { rec.start(); } catch (e) {}
+  }
+  function micPause(p) { micPaused = p; }
+  $('micBtn').onclick = () => {
+    micOn = !micOn; $('micBtn').classList.toggle('on', micOn);
+    $('micBtn').textContent = 'Microfono: ' + (micOn ? 'acceso' : 'spento');
+    if (micOn) startRec(); else { try { rec && rec.stop(); } catch (e) {} }
+  };
+  if (!SR) $('micBtn').title = 'Il microfono richiede Chrome o Edge';
+
+  $('start').onclick = () => {
+    started = true; $('start').disabled = true; $('start').textContent = 'Miss Lima è attiva';
+    $('micBtn').disabled = !SR;
+    try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
+    show('Miss Lima', 'Eccomi! Fatemi pure una domanda.');
+  };
+  const sendTxt = () => { const t = $('txt').value.trim(); if (!t) return; $('txt').value = ''; if (!started) $('start').click(); enqueue('Test', t); };
+  $('send').onclick = sendTxt;
+  $('txt').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendTxt(); });
+})();
+</script>
+</body>
+</html>
