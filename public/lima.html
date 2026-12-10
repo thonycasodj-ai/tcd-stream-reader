@@ -49,7 +49,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
-  const SID = params.get('sid') || (() => { try { return localStorage.getItem('tcd_sid') || 'default'; } catch (e) { return 'default'; } })();
+  const SID = params.get('sid') || (() => { try { return localStorage.getItem('tcdSid') || 'default'; } catch (e) { return 'default'; } })();
 
   // ---------- animazione naturale ----------
   const S = { t: 0, speaking: false, mouth: 0, mouthT: 0, blink: 0, nextBlink: 2, earL: 0, earR: 0, nextEar: 4, gx: 0, gy: 0, nextGaze: 2, tx: 0, ty: 0 };
