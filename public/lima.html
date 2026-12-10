@@ -36,6 +36,7 @@
   <div class="row">
     <button id="start">Avvia Miss Lima</button>
     <button id="micBtn" disabled>Microfono: spento</button>
+    <select id="voiceSel" title="Scegli la voce" style="max-width:100%;border-radius:12px;border:1px solid rgba(143,220,255,.4);background:#14233f;color:#eaf6ff;padding:10px 12px;font:inherit"></select>
     <label><input type="checkbox" id="all" style="min-width:0" checked> Rispondi a tutti i commenti</label>
   </div>
   <div class="row">
@@ -97,17 +98,42 @@
     if (/ (der|die|das|und|ist|nicht|wann) /.test(s)) return 'de-DE';
     return 'it-IT';
   }
+  const MALE = /cosimo|diego|lucas|pablo|david|mark|guy|ryan|conrad|killian|stefan|hemant|claude|male(?!.*female)/i;
+  const FEM = /elsa|isabella|alice|federica|paola|zira|helena|sabina|paulina|hortense|julie|katja|hedda|jenny|aria|female|donna|francisca|elvira/i;
   function pickVoice(lang) {
     const base = lang.slice(0, 2);
-    const c = voices.filter(v => v.lang.toLowerCase().startsWith(base));
-    return c.find(v => /elsa|isabella|alice|federica|paola|zira|helena|sabina|paulina|hortense|julie|katja|hedda|jenny|aria|female|donna/i.test(v.name)) || c.find(v => /google/i.test(v.name)) || c[0] || null;
+    const all = (speechSynthesis.getVoices() || []);
+    const c = all.filter(v => v.lang.toLowerCase().startsWith(base));
+    let saved = ''; try { saved = localStorage.getItem('lima_voice') || ''; } catch (e) {}
+    if (saved && base === 'it') { const sv = c.find(v => v.name === saved); if (sv) return sv; }
+    const notMale = c.filter(v => !MALE.test(v.name));
+    return notMale.find(v => /natural|online/i.test(v.name) && FEM.test(v.name))
+      || notMale.find(v => /natural|online/i.test(v.name))
+      || notMale.find(v => FEM.test(v.name))
+      || notMale.find(v => /google/i.test(v.name))
+      || notMale[0] || c[0] || null;
   }
+  function fillVoices() {
+    const sel = $('voiceSel'); if (!sel) return;
+    const it = (speechSynthesis.getVoices() || []).filter(v => v.lang.toLowerCase().startsWith('it'));
+    if (!it.length) return;
+    const cur = pickVoice('it-IT');
+    sel.innerHTML = it.map(v => '<option value="' + v.name.replace(/"/g, '') + '">Voce: ' + v.name.replace(/Microsoft |Italian \(Italy\)/g, '').trim() + '</option>').join('');
+    if (cur) sel.value = cur.name;
+  }
+  if ('speechSynthesis' in window) { fillVoices(); speechSynthesis.addEventListener('voiceschanged', fillVoices); setTimeout(fillVoices, 800); }
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'voiceSel') {
+      try { localStorage.setItem('lima_voice', e.target.value); } catch (er) {}
+      speechSynthesis.cancel(); say('Ciao Thony, questa è la mia nuova voce.');
+    }
+  });
   function say(text) {
     return new Promise((resolve) => {
       if (!('speechSynthesis' in window)) { resolve(); return; }
       const u = new SpeechSynthesisUtterance(text);
       u.lang = guessLang(text); const v = pickVoice(u.lang); if (v) u.voice = v;
-      u.pitch = 1.1; u.rate = 1.05;
+      u.pitch = 1.05; u.rate = 1.0;
       u.onstart = () => { S.speaking = true; };
       u.onend = u.onerror = () => { S.speaking = false; resolve(); };
       speechSynthesis.speak(u);
