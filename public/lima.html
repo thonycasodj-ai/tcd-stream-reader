@@ -35,7 +35,7 @@
     <button id="start">Avvia Miss Lima</button>
     <button id="micBtn" disabled>Microfono: spento</button>
     <select id="voiceSel" title="Scegli la voce" style="max-width:100%;border-radius:12px;border:1px solid rgba(143,220,255,.4);background:#14233f;color:#eaf6ff;padding:10px 12px;font:inherit"></select>
-    <label><input type="checkbox" id="all" style="min-width:0" checked> Rispondi a tutti i commenti</label>
+    <label><input type="checkbox" id="all" style="min-width:0"> Rispondi a tutti i commenti (se spento: solo domande)</label>
   </div>
   <div class="row">
     <input id="txt" placeholder="Prova: scrivi una domanda...">
@@ -232,6 +232,7 @@
 
   const playVids = () => { ['vIdle', 'vTalk'].forEach((id) => { const v = $(id); try { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }); };
   playVids(); document.addEventListener('click', playVids, { once: true });
+  setInterval(() => { if (!started) return; try { localStorage.setItem('limaAlive', JSON.stringify({ t: Date.now(), all: $('all').checked })); } catch (e) {} }, 3000);
   $('start').onclick = () => {
     started = true; $('start').disabled = true; $('start').textContent = 'Miss Lima è attiva';
     $('micBtn').disabled = !SR;

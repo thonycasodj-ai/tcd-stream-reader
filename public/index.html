@@ -563,7 +563,15 @@
         if(command === null || !handleBotCommand(data.user, command, lang, data.text)){
           const spoken = tr('says', lang, { u: data.user, t: data.text });
           addToFeed(data.user, data.text, false, false, spoken, false, lang);
-          enqueue(spoken, lang);
+          // Se Miss Lima e accesa e sta per rispondere a questo commento, il Reader non lo legge
+          let limaTakes = false;
+          try {
+            const la = JSON.parse(localStorage.getItem('limaAlive') || 'null');
+            if(la && Date.now() - la.t < 75000){
+              limaTakes = la.all || /\?|\blima\b|^(chi|cosa|come|quando|dove|perch|quanto|quale|who|what|when|where|why|how|que|qu[eé]|c[oó]mo|cu[aá]ndo)\b/i.test(String(data.text).trim());
+            }
+          } catch(e){}
+          if(!limaTakes) enqueue(spoken, lang);
         }
       }
       if(data.type === 'gift'){
