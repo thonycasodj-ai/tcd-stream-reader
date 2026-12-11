@@ -169,6 +169,7 @@
       show(item.who, item.q);
       micPause(true);
       const a = await ask(item.who === 'Thony' ? '(Thony ti parla dal microfono) ' + item.q : item.q);
+      if (!started) return;
       show('Miss Lima', a);
       await say(a);
     } catch (e) {
@@ -178,7 +179,7 @@
   const MAX_QUEUE = 3; // quante domande tiene in coda: per rispondere a piu domande si alza questo numero
   const INTRO = "Ciao a tutti, sono Miss Lima, l'assistente AI di Thony Caso DJ. Scrivetemi una domanda nella chat e vi rispondo. Rispondo a " + MAX_QUEUE + " domande alla volta: se ne scrivete troppe insieme, aspettate un attimo e riprovate.";
   const REMINDER = "Ricordate: rispondo a " + MAX_QUEUE + " domande alla volta. Scrivete la vostra nella chat!";
-  const SILENCE_MS = 45000; // dopo quanto silenzio ripete il promemoria
+  const SILENCE_MS = 300000; // dopo quanto silenzio ripete il promemoria
   let lastActivity = Date.now();
   async function announce(text) {
     if (busy) return;
@@ -233,8 +234,18 @@
   const playVids = () => { ['vIdle', 'vTalk'].forEach((id) => { const v = $(id); try { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }); };
   playVids(); document.addEventListener('click', playVids, { once: true });
   setInterval(() => { if (!started) return; try { localStorage.setItem('limaAlive', JSON.stringify({ t: Date.now(), all: $('all').checked })); } catch (e) {} }, 3000);
+  function stopLima() {
+    started = false; queue.length = 0;
+    try { speechSynthesis.cancel(); } catch (e) {}
+    micOn = false; $('micBtn').classList.remove('on'); $('micBtn').textContent = 'Microfono: spento';
+    try { rec && rec.stop(); } catch (e) {}
+    try { localStorage.removeItem('limaAlive'); } catch (e) {}
+    $('start').textContent = 'Avvia Miss Lima'; $('start').classList.remove('on');
+    show('Miss Lima', 'Sono spenta. Premi "Avvia Miss Lima" quando vuoi riaccendermi.');
+  }
   $('start').onclick = () => {
-    started = true; $('start').disabled = true; $('start').textContent = 'Miss Lima è attiva';
+    if (started) { stopLima(); return; }
+    started = true; $('start').textContent = 'Ferma Miss Lima'; $('start').classList.add('on');
     $('micBtn').disabled = !SR;
     try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch (e) {}
     lastActivity = Date.now(); announce(INTRO);
